@@ -1,0 +1,17 @@
+# pick_and_place.arm: move three parts from the table to a bin
+# (this is the goal: it will run once the language is built)
+speed 50
+home
+
+repeat 3 {
+    move_to(120, 80)      # go above the part
+    grip close
+    move_to(-100, 60)     # carry it to the bin
+    grip open
+}
+
+if reach(200, 150) {
+    move_to(200, 150)
+} else {
+    say "Target out of reach!"
+}

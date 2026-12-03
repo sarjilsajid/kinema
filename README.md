@@ -1,2 +1,62 @@
-# kinema
-A small programming language for robot arms, with a lexer, parser, interpreter and an animated 2-link arm simulator.
+# Kinema
+
+**A small programming language for robot arms**, written in Python. Kinema has its own lexer, parser and interpreter, and drives an animated 2-link robot arm using inverse kinematics.
+
+Industrial robots are programmed in their own languages, such as ABB RAPID and KUKA KRL. Kinema is a compact, readable language in the same spirit, built from scratch to show how a robot programming language works from source text to joint angles.
+
+> 🚧 **Work in progress:** the project is being built in phases. See the roadmap below.
+
+## What a Kinema program looks like
+
+```
+# pick_and_place.arm
+speed 50
+home
+
+repeat 3 {
+    move_to(120, 80)      # go above the part
+    grip close
+    move_to(-100, 60)     # carry it to the bin
+    grip open
+}
+
+if reach(200, 150) {
+    move_to(200, 150)
+} else {
+    say "Target out of reach!"
+}
+```
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| **Lexer** | Splits source text into tokens: `move_to`, `(`, `120`, … |
+| **Parser** | Checks the grammar and builds a syntax tree |
+| **Interpreter** | Walks the tree and executes each instruction, with clear error messages |
+| **Arm simulator** | Inverse kinematics for a 2-link planar arm, reach limits and a matplotlib animation |
+
+## Roadmap
+
+- [x] Phase 1: project setup, command-line entry point, tests
+- [ ] Phase 2: lexer
+- [ ] Phase 3: parser (`repeat`, `if/else`, variables)
+- [ ] Phase 4: interpreter and error messages
+- [ ] Phase 5: 2-link arm simulator with inverse kinematics and animation
+- [ ] Phase 6: examples, documentation and demo GIF
+
+## Try it
+
+Requires Python 3.10+.
+
+```bash
+python3 -m kinema examples/hello.arm
+python3 -m unittest
+```
+
+## Author
+
+**Sarjil Ahmad**, MSc Mechatronics and Robotics Engineering, University of Leeds
+[LinkedIn](https://www.linkedin.com/in/sarjil-ahmad) · [GitHub](https://github.com/sarjilsajid)
+
+Licensed under the MIT License.

@@ -1,0 +1,5 @@
+# hello.arm: your first Kinema program
+say "Hello from Kinema!"
+home
+move_to(120, 80)
+home
