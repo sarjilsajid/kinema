@@ -1,0 +1,24 @@
+# palletising.arm: pick parts from a feeder and place them in a 3 x 2 grid,
+# a classic industrial robot job. Uses nested loops and variables.
+speed 70
+home
+
+let placed = 0
+let x = 0
+let y = 40
+
+repeat 2 {
+    x = 60
+    repeat 3 {
+        move_to(-150, 60)       # feeder
+        grip close
+        move_to(x, y)           # next slot on the pallet
+        grip open
+        placed = placed + 1
+        x = x + 50
+    }
+    y = y + 50
+}
+
+say "Pallet full:", placed, "parts placed"
+home

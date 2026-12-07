@@ -1,0 +1,16 @@
+# reach_test.arm: sweep outwards along a line and use reach() to find
+# where the arm's workspace ends, without ever making an unsafe move.
+let x = 40
+let last_good = 0
+
+while reach(x, 100) {
+    move_to(x, 100)
+    last_good = x
+    x = x + 40
+}
+
+say "Furthest safe point on y = 100 is x =", last_good
+if not reach(x, 100) {
+    say "Next point", x, "is outside the workspace"
+}
+home

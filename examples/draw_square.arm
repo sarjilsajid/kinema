@@ -1,0 +1,16 @@
+# draw_square.arm: trace a square with the tool, like a robot applying glue
+# around the edge of a part. Corners are worked out from variables.
+speed 40
+let size = 80
+let left = 20
+let bottom = 60
+
+move_to(left, bottom)
+repeat 2 {
+    move_to(left + size, bottom)
+    move_to(left + size, bottom + size)
+    move_to(left, bottom + size)
+    move_to(left, bottom)
+}
+say "Square traced twice"
+home
