@@ -27,13 +27,25 @@ if reach(200, 150) {
 }
 ```
 
+## Language at a glance
+
+| Feature | Example |
+|---|---|
+| Robot commands | `home`, `move_to(120, 80)`, `grip close`, `speed 50`, `wait 0.5`, `say "done"` |
+| Variables | `let height = 40` then `height = height + 30` |
+| Maths | `+ - * /` with normal precedence and brackets |
+| Loops | `repeat 3 { ... }`, `while parts < 4 { ... }` |
+| Conditions | `if ... { } else if ... { } else { }` with `== != < <= > >=`, `and`, `or`, `not` |
+| Functions | `reach(x, y)`, `sqrt(x)`, `abs(x)` |
+| Comments | `# anything after a hash` |
+
 ## How it works
 
 | Stage | What it does |
 |---|---|
 | **Lexer** | Splits source text into tokens: `move_to`, `(`, `120`, … |
 | **Parser** | A recursive-descent parser that checks the grammar and builds a syntax tree, with correct operator precedence (`2 + 3 * 4` = `2 + (3 * 4)`) |
-| **Interpreter** | Walks the tree and executes each instruction, with clear error messages |
+| **Interpreter** | Walks the tree and runs it: variables, maths, loops, conditions, and robot commands checked against the arm's reach, with clear runtime errors |
 | **Arm simulator** | Inverse kinematics for a 2-link planar arm, reach limits and a matplotlib animation |
 
 ## Roadmap
@@ -41,7 +53,7 @@ if reach(200, 150) {
 - [x] Phase 1: project setup, command-line entry point, tests
 - [x] Phase 2: lexer, with line and column numbers in every error
 - [x] Phase 3: parser (`repeat`, `while`, `if/else`, variables, operator precedence)
-- [ ] Phase 4: interpreter and error messages
+- [x] Phase 4: interpreter: variables, loops, conditions, reach checks and clear runtime errors
 - [ ] Phase 5: 2-link arm simulator with inverse kinematics and animation
 - [ ] Phase 6: examples, documentation and demo GIF
 
@@ -50,7 +62,8 @@ if reach(200, 150) {
 Requires Python 3.10+.
 
 ```bash
-python3 -m kinema examples/hello.arm                    # check a program
+python3 -m kinema examples/pick_and_place.arm           # run a program
+python3 -m kinema examples/out_of_reach.arm             # see the arm's safety check
 python3 -m kinema --tokens examples/pick_and_place.arm  # see how the lexer reads it
 python3 -m kinema --tree examples/variables.arm         # see the parser's syntax tree
 python3 -m kinema examples/typo.arm                     # see an error message
@@ -61,6 +74,27 @@ Errors point to the exact spot:
 
 ```
 typo.arm, line 3, column 14: unexpected character '@'
+```
+
+Running a program shows what the arm does, step by step:
+
+```
+Running pick_and_place.arm
+  → speed set to 50%
+  → home     arm at (0, 220)
+  → move_to  arm at (120, 80)
+  → gripper closed
+  → move_to  arm at (-100, 60)
+  → gripper open
+  ...
+  → says "Target out of reach!"
+Done.
+```
+
+The interpreter checks every move against the arm's real reach (a 120 mm upper arm and a 100 mm forearm can reach 20 to 220 mm from the base) and stops safely before an impossible move:
+
+```
+Stopped: out_of_reach.arm, line 5: (300, 50) is out of reach: the arm reaches 20 to 220 mm from its base
 ```
 
 The parser turns a program into a syntax tree:

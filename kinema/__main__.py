@@ -1,7 +1,7 @@
 """Command-line entry point.
 
 Usage:
-    python3 -m kinema examples/hello.arm            # check a program
+    python3 -m kinema examples/hello.arm            # run a program
     python3 -m kinema --tokens examples/hello.arm   # show the lexer's tokens
     python3 -m kinema --tree examples/hello.arm     # show the parser's syntax tree
 """
@@ -11,7 +11,8 @@ from pathlib import Path
 
 from kinema import __version__
 from kinema.ast import format_tree
-from kinema.errors import KinemaError
+from kinema.errors import KinemaError, KinemaRuntimeError
+from kinema.interpreter import Interpreter
 from kinema.lexer import TokenType, tokenize
 from kinema.parser import Parser
 
@@ -56,19 +57,19 @@ def main(argv=None):
             print_tokens(tokens)
             return 0
         program = Parser(tokens).parse()
+        if "--tree" in options:
+            print(format_tree(program))
+            return 0
+        print(f"Running {path.name}")
+        Interpreter().run(program)
+    except KinemaRuntimeError as error:
+        print(f"Stopped: {path.name}, {error}")
+        return 1
     except KinemaError as error:
         print(f"{path.name}, {error}")
         return 1
 
-    # Phase 3: the interpreter isn't built yet, so for now we show what the
-    # parser understood.
-    if "--tree" in options:
-        print(format_tree(program))
-    else:
-        print(
-            f"Kinema {__version__}: '{path.name}' is valid "
-            f"({len(program.body)} top-level instructions). Use --tree to see its structure."
-        )
+    print("Done.")
     return 0
 
 

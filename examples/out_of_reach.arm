@@ -1,0 +1,6 @@
+# out_of_reach.arm: the arm can only reach 20-220 mm from its base,
+# so Kinema stops safely before the impossible move.
+home
+move_to(150, 100)
+move_to(300, 50)    # too far!
+say "This line never runs"
