@@ -4,6 +4,8 @@
 
 Industrial robots are programmed in their own languages, such as ABB RAPID and KUKA KRL. Kinema is a compact, readable language in the same spirit, built from scratch to show how a robot programming language works from source text to joint angles.
 
+![Kinema running pick_and_place.arm](docs/pick_and_place.gif)
+
 > 🚧 **Work in progress:** the project is being built in phases. See the roadmap below.
 
 ## What a Kinema program looks like
@@ -46,7 +48,7 @@ if reach(200, 150) {
 | **Lexer** | Splits source text into tokens: `move_to`, `(`, `120`, … |
 | **Parser** | A recursive-descent parser that checks the grammar and builds a syntax tree, with correct operator precedence (`2 + 3 * 4` = `2 + (3 * 4)`) |
 | **Interpreter** | Walks the tree and runs it: variables, maths, loops, conditions, and robot commands checked against the arm's reach, with clear runtime errors |
-| **Arm simulator** | Inverse kinematics for a 2-link planar arm, reach limits and a matplotlib animation |
+| **Arm simulator** | Closed-form inverse kinematics for a 2-link planar arm (law of cosines, elbow kept above the table), smooth joint-space moves with cosine easing scaled by `speed`, and a matplotlib animation that can be saved as a GIF |
 
 ## Roadmap
 
@@ -54,12 +56,25 @@ if reach(200, 150) {
 - [x] Phase 2: lexer, with line and column numbers in every error
 - [x] Phase 3: parser (`repeat`, `while`, `if/else`, variables, operator precedence)
 - [x] Phase 4: interpreter: variables, loops, conditions, reach checks and clear runtime errors
-- [ ] Phase 5: 2-link arm simulator with inverse kinematics and animation
+- [x] Phase 5: 2-link arm simulator: inverse kinematics, smooth joint-space motion, animation and GIF export
 - [ ] Phase 6: examples, documentation and demo GIF
 
 ## Try it
 
-Requires Python 3.10+.
+Requires Python 3.10+. The text version needs nothing else; the animation needs matplotlib:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Watch the arm, or save the motion as a GIF:
+
+```bash
+python3 -m kinema --show examples/pick_and_place.arm
+python3 -m kinema --gif arm.gif examples/variables.arm
+```
+
+Other commands:
 
 ```bash
 python3 -m kinema examples/pick_and_place.arm           # run a program
