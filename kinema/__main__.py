@@ -2,27 +2,42 @@
 
 Usage:
     python3 -m kinema examples/hello.arm            # check a program
-    python3 -m kinema --tokens examples/hello.arm   # show its tokens
+    python3 -m kinema --tokens examples/hello.arm   # show the lexer's tokens
+    python3 -m kinema --tree examples/hello.arm     # show the parser's syntax tree
 """
 
 import sys
 from pathlib import Path
 
 from kinema import __version__
+from kinema.ast import format_tree
 from kinema.errors import KinemaError
 from kinema.lexer import TokenType, tokenize
+from kinema.parser import Parser
+
+OPTIONS = ("--tokens", "--tree")
+
+
+def print_tokens(tokens):
+    current_line = None
+    for token in tokens:
+        if token.type in (TokenType.NEWLINE, TokenType.EOF):
+            continue
+        if token.line != current_line:
+            current_line = token.line
+            print(f"\n  line {current_line:>2}: ", end="")
+        print(repr(token), end="  ")
+    print()
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
-
-    show_tokens = "--tokens" in argv
-    if show_tokens:
-        argv.remove("--tokens")
+    options = {arg for arg in argv if arg in OPTIONS}
+    argv = [arg for arg in argv if arg not in OPTIONS]
 
     if not argv or argv[0] in ("-h", "--help"):
         print(f"Kinema {__version__}")
-        print("Usage: python3 -m kinema [--tokens] <program.arm>")
+        print("Usage: python3 -m kinema [--tokens | --tree] <program.arm>")
         return 0
 
     path = Path(argv[0])
@@ -37,25 +52,23 @@ def main(argv=None):
 
     try:
         tokens = tokenize(source)
+        if "--tokens" in options:
+            print_tokens(tokens)
+            return 0
+        program = Parser(tokens).parse()
     except KinemaError as error:
         print(f"{path.name}, {error}")
         return 1
 
-    # Phase 2: the parser and interpreter aren't built yet, so for now we
-    # show what the lexer understood.
-    if show_tokens:
-        current_line = None
-        for token in tokens:
-            if token.type in (TokenType.NEWLINE, TokenType.EOF):
-                continue
-            if token.line != current_line:
-                current_line = token.line
-                print(f"\n  line {current_line:>2}: ", end="")
-            print(repr(token), end="  ")
-        print()
+    # Phase 3: the interpreter isn't built yet, so for now we show what the
+    # parser understood.
+    if "--tree" in options:
+        print(format_tree(program))
     else:
-        count = sum(1 for t in tokens if t.type not in (TokenType.NEWLINE, TokenType.EOF))
-        print(f"Kinema {__version__}: '{path.name}' is valid ({count} tokens). Use --tokens to see them.")
+        print(
+            f"Kinema {__version__}: '{path.name}' is valid "
+            f"({len(program.body)} top-level instructions). Use --tree to see its structure."
+        )
     return 0
 
 

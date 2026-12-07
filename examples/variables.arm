@@ -1,0 +1,17 @@
+# variables.arm: stack parts in a column, each one 30 mm higher
+let height = 40
+let parts = 0
+
+while parts < 4 {
+    move_to(150, height)
+    grip open
+    height = height + 30
+    parts = parts + 1
+}
+
+if parts == 4 and height > 150 {
+    say "Stack complete"
+} else {
+    say "Something went wrong"
+}
+home
