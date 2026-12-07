@@ -39,7 +39,7 @@ if reach(200, 150) {
 ## Roadmap
 
 - [x] Phase 1: project setup, command-line entry point, tests
-- [ ] Phase 2: lexer
+- [x] Phase 2: lexer, with line and column numbers in every error
 - [ ] Phase 3: parser (`repeat`, `if/else`, variables)
 - [ ] Phase 4: interpreter and error messages
 - [ ] Phase 5: 2-link arm simulator with inverse kinematics and animation
@@ -50,8 +50,16 @@ if reach(200, 150) {
 Requires Python 3.10+.
 
 ```bash
-python3 -m kinema examples/hello.arm
-python3 -m unittest
+python3 -m kinema examples/hello.arm                    # check a program
+python3 -m kinema --tokens examples/pick_and_place.arm  # see how the lexer reads it
+python3 -m kinema examples/typo.arm                     # see an error message
+python3 -m unittest                                     # run the tests
+```
+
+Errors point to the exact spot:
+
+```
+typo.arm, line 3, column 14: unexpected character '@'
 ```
 
 ## Author

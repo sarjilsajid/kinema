@@ -1,0 +1,3 @@
+# typo.arm: shows Kinema's error messages
+home
+move_to(120, @80)
